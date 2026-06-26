@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة هدوء الذكية - د. محمد فخري</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a4a5e; --secondary: #2a6e8c; --accent: #c5a059; --light: #f4f7f6; --ai-tech: #00f2fe; --white: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--light); overflow-x: hidden; color: var(--primary); }
+        
+        header { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; padding: 30px 20px; text-align: center; 
+            border-bottom: 4px solid var(--accent); border-radius: 0 0 40px 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .uni-logo { font-size: 0.9rem; letter-spacing: 1px; opacity: 0.9; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); display: inline-block; padding-bottom: 5px; }
+        header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+        .author-box { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 15px; display: inline-block; margin-top: 10px; }
+        .author-name { font-size: 1.1rem; font-weight: bold; color: var(--accent); }
+        .author-title { font-size: 0.8rem; display: block; opacity: 0.9; }
+
+        .container { max-width: 650px; margin: 0 auto; padding: 15px; }
+
+        .ai-monitor { width: 100%; height: 180px; background: #000; border-radius: 25px; position: relative; overflow: hidden; border: 3px solid var(--primary); margin: 20px 0; }
+        #webcam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .scan-line { position: absolute; width: 100%; height: 2px; background: var(--ai-tech); top: 0; animation: scan 3s infinite linear; box-shadow: 0 0 15px var(--ai-tech); }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        .card { background: var(--white); padding: 20px; border-radius: 25px; margin-bottom: 20px; box-shadow: 0 8px 15px rgba(0,0,0,0.05); border-right: 5px solid var(--accent); }
+        .meter-bar { height: 12px; background: #eee; border-radius: 6px; margin: 12px 0; overflow: hidden; }
+        #painFill { width: 15%; height: 100%; background: linear-gradient(to left, #4CAF50, #FFEB3B); transition: 1.5s; }
+
+        .scene-box { width: 100%; height: 300px; border-radius: 20px; position: relative; overflow: hidden; border: 5px solid white; background: #000; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .bg-layer { width: 115%; height: 115%; position: absolute; background-size: cover; background-position: center; transition: 1.2s ease-out; top: -7.5%; left: -7.5%; opacity: 0.9; }
+        
+        .floating-icon {
+            position: absolute; color: white; font-size: 1.8rem; opacity: 0.6;
+            filter: drop-shadow(0 0 10px var(--ai-tech));
+            animation: float-around 25s infinite linear;
+        }
+        @keyframes float-around {
+            0% { transform: translate(-100px, 0px) rotate(0deg); }
+            50% { transform: translate(300px, 100px) rotate(180deg); }
+            100% { transform: translate(-100px, 0px) rotate(360deg); }
+        }
+
+        .grid-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
+        .opt { background: #f0f4f7; padding: 12px; border-radius: 15px; text-align: center; font-size: 0.8rem; cursor: pointer; transition: 0.3s; border: 2px solid transparent; font-weight: 600; }
+        .opt.active { background: var(--secondary); color: white; border-color: var(--accent); }
+
+        /* ميزات التوتر والمود الجديدة */
+        .stress-toast {
+            position: fixed; bottom: 20px; right: 20px; left: 20px;
+            background: var(--white); border-left: 5px solid #e74c3c;
+            padding: 15px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 10001; transform: translateY(150%); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .stress-toast.show { transform: translateY(0); }
+        
+        .mood-selector { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .mood-btn { 
+            flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #ddd; 
+            background: white; cursor: pointer; font-size: 0.85rem; transition: 0.3s;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+        .mood-btn.active { border-color: var(--accent); background: #fffdf9; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .env-anxiety { filter: hue-rotate(180deg) brightness(0.9); }
+        .env-sadness { filter: sepia(0.4) saturate(1.2) brightness(1.1); }
+        .env-stress { filter: contrast(0.9) saturate(0.8); }
+
+        footer { 
+            background: var(--primary); color: white; text-align: center; padding: 30px 20px; 
+            margin-top: 30px; border-radius: 40px 40px 0 0; font-size: 0.85rem;
+        }
+        .footer-email { color: var(--accent); text-decoration: none; font-weight: bold; margin: 10px 0; display: block; }
+
+        /* نمط الـ VR */
+        .vr-mode { position: fixed; inset: 0; background: black; z-index: 9999; display: none; }
+        .vr-eye { flex: 1; border: 1px solid #222; position: relative; overflow: hidden; }
+        .vr-watermark { position: absolute; bottom: 30px; width: 100%; text-align: center; color: rgba(255,255,255,0.4); font-size: 0.7rem; font-weight: bold; }
+        .target-dot { position: absolute; width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: none; box-shadow: 0 0 25px white; }
+
+        .breath-circle { width: 70px; height: 70px; background: var(--accent); border-radius: 50%; margin: 15px auto; opacity: 0.4; transition: 4s; }
+        .inhale { transform: scale(1.8); }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; color: white; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="uni-logo">جامعة الإسكندرية - كلية التمريض</div>
+    <h1><i class="fas fa-spa"></i> منظومة هدوء الذكية</h1>
+    <div class="author-box">
+        <span class="author-name">د. محمد فخري أحمد سالم</span>
+        <span class="author-title">مدرس التمريض الباطني والجراحي</span>
+    </div>
+</header>
+
+<div class="container">
+    <div class="ai-monitor">
+        <video id="webcam" autoplay playsinline></video>
+        <div class="scan-line"></div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <p style="font-size: 0.9rem; font-weight: bold;"><i class="fas fa-robot"></i> تحليل AI - د. محمد فخري:</p>
+            <span id="painStatus" style="color:green; font-weight: bold;">مستقر</span>
+        </div>
+        <div class="meter-bar"><div id="painFill"></div></div>
+    </div>
+
+    <div class="card">
+        <div class="scene-box" id="viewPort">
+            <div class="bg-layer" id="mainBg" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80');"></div>
+            <i class="fas fa-certificate floating-icon" style="top: 15%; left: 5%;"></i>
+            <i class="fas fa-bahai floating-icon" style="top: 65%; animation-delay: -7s;"></i>
+        </div>
+
+        <p style="font-size: 0.85rem; font-weight: bold; margin-top: 15px;"><i class="fas fa-smile"></i> كيف تشعر الآن؟ (تكييف البيئة الذكي):</p>
+        <div class="mood-selector">
+            <button class="mood-btn" onclick="setMood('anxiety', this)"><span>😣</span> قلق</button>
+            <button class="mood-btn" onclick="setMood('sadness', this)"><span>😔</span> حزن</button>
+            <button class="mood-btn" onclick="setMood('stress', this)"><span>😤</span> توتر</button>
+        </div>
+
+        <div class="grid-opts">
+            <div class="opt active" onclick="updateEnv('beach', this)">شاطئ</div>
+            <div class="opt" onclick="updateEnv('forest', this)">غابة</div>
+            <div class="opt" onclick="updateEnv('garden', this)">حديقة</div>
+            <div class="opt" onclick="updateEnv('night', this)">ليل</div>
+        </div>
+    </div>
+
+    <div class="card" style="text-align: center;">
+        <div class="breath-circle" id="breathCir"></div>
+        <button class="btn" style="background: var(--primary);" onclick="doBreath()">بدء تمرين التنفس</button>
+    </div>
+
+    <div class="card">
+        <button class="btn" style="background: var(--accent);" onclick="launchVR(true)">تفعيل لعبة التتبع (VR)</button>
+        <button class="btn" style="background: var(--secondary);" onclick="launchVR(false)">عرض الخلفية الحالية بنمط (VR)</button>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 جميع حقوق الملكية الفكرية محفوظة</p>
+    <p style="font-weight: bold; margin-top: 10px;">د. محمد فخري أحمد سالم</p>
+    <p>مدرس التمريض الباطني والجراحي - كلية التمريض</p>
+    <p>جامعة الإسكندرية</p>
+    <a href="mailto:mohamed.fakhry@alexu.edu.eg" class="footer-email">mohamed.fakhry@alexu.edu.eg</a>
+</footer>
+
+<div id="stressToast" class="stress-toast">
+    <div style="font-size: 0.9rem;">
+        <i class="fas fa-brain" style="color: #e74c3c;"></i>
+        <span>يبدو أنك مجهد قليلاً. هل ترغب في جلسة استرخاء لمدة 5 دقائق؟</span>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button onclick="dismissStress(true)" style="background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">نعم</button>
+        <button onclick="dismissStress(false)" style="background: #eee; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">تجاهل</button>
+    </div>
+</div>
+
+<div class="vr-mode" id="vrWindow">
+    <div style="display:flex; height:100%;">
+        <div class="vr-eye" id="eyeL"></div>
+        <div class="vr-eye" id="eyeR"></div>
+    </div>
+    <button onclick="closeVR()" style="position:fixed; top:20px; left:20px; background:#e74c3c; color:white; border:none; padding:12px 25px; border-radius:15px; font-weight:bold; cursor:pointer; z-index:10000;">إغلاق VR</button>
+</div>
+
+<script>
+    const envs = {
+        beach: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        forest: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80",
+        garden: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1200&q=80",
+        night: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"
+    };
+
+    let activeImg = envs.beach;
+    let gameOn = false;
+
+    // الكاميرا
+    const v = document.getElementById('webcam');
+    navigator.mediaDevices.getUserMedia({video: {facingMode:"user"}}).then(s => v.srcObject = s).catch(e => console.log("Camera access denied"));
+
+    // تحديث الخلفية عند الاختيار
+    function updateEnv(t, el) {
+        document.querySelectorAll('.opt').forEach(o => o.classList.remove('active'));
+        if(el) el.classList.add('active');
+        activeImg = envs[t];
+        document.getElementById('mainBg').style.backgroundImage = `url(${activeImg})`;
+    }
+
+    // تمرين التنفس
+    function doBreath() {
+        const c = document.getElementById('breathCir');
+        c.classList.add('inhale');
+        setTimeout(() => c.classList.remove('inhale'), 4000);
+    }
+
+    // تشغيل وضع VR مع ربطه بالخلفية النشطة (activeImg)
+    function launchVR(game) {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission();
+        }
+        
+        const vr = document.getElementById('vrWindow');
+        vr.style.display = 'block';
+        
+        // هنا السر: نستخدم activeImg التي يتم تحديثها عند الضغط على أزرار "شاطئ"، "غابة" إلخ
+        const content = `
+            <div style="width:100%; height:100%; background:url(${activeImg}) center; background-size:cover; position:relative;">
+                <div class="target-dot" style="display:${game?'block':'none'}"></div>
+                <div class="vr-watermark">ابتكار: د. محمد فخري - جامعة الإسكندرية</div>
+            </div>`;
+            
+        document.getElementById('eyeL').innerHTML = content;
+        document.getElementById('eyeR').innerHTML = content;
+        
+        if(game) { gameOn = true; moveTarget(); }
+    }
+
+    function closeVR() { document.getElementById('vrWindow').style.display = 'none'; gameOn = false; }
+
+    function moveTarget() {
+        if(!gameOn) return;
+        const x = Math.random() * 70 + 15;
+        const y = Math.random() * 70 + 15;
+        const dots = document.querySelectorAll('.target-dot');
+        dots.forEach(d => { d.style.left = x + "%"; d.style.top = y + "%"; d.style.display = 'block'; });
+        setTimeout(moveTarget, 2800);
+    }
+
+    // جيروسكوب الموبايل
+    window.addEventListener('deviceorientation', (e) => {
+        const bg = document.getElementById('mainBg');
+        bg.style.transform = `translate(${e.gamma/2.5}px, ${e.beta/2.5}px) scale(1.15)`;
+    });
+
+    // منطق اكتشاف التوتر الذكي
+    let tapCount = 0;
+    let lastTapTime = Date.now();
+    let sessionStartTime = Date.now();
+    let stressNotified = false;
+
+    document.addEventListener('touchstart', () => {
+        const now = Date.now();
+        if (now - lastTapTime < 300) {
+            tapCount++;
+            if (tapCount > 6 && !stressNotified) triggerStressSuggestion();
+        } else { tapCount = 0; }
+        lastTapTime = now;
+    });
+
+    function triggerStressSuggestion() {
+        document.getElementById('stressToast').classList.add('show');
+        stressNotified = true;
+    }
+
+    function dismissStress(startSession) {
+        document.getElementById('stressToast').classList.remove('show');
+        if (startSession) { doBreath(); updateEnv('beach', document.querySelector('.opt')); }
+    }
+
+    // تغيير المود مع تكييف البيئة
+    function setMood(mood, el) {
+        const viewport = document.getElementById('viewPort');
+        viewport.classList.remove('env-anxiety', 'env-sadness', 'env-stress');
+        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        
+        if (mood === 'anxiety') {
+            viewport.classList.add('env-anxiety');
+            updateEnv('beach', document.querySelector('.opt')); 
+        } else if (mood === 'sadness') {
+            viewport.classList.add('env-sadness');
+            updateEnv('garden', document.querySelectorAll('.opt')[2]);
+        } else if (mood === 'stress') {
+            viewport.classList.add('env-stress');
+            doBreath();
+        }
+    }
+
+    // محاكاة تحليل الـ AI للتوتر
+    setInterval(() => {
+        let p = Math.floor(Math.random() * 40);
+        const fill = document.getElementById('painFill');
+        const status = document.getElementById('painStatus');
+        fill.style.width = p + "%";
+        if(p > 30) {
+            status.innerText = "رصد توتر بسيط"; status.style.color = "#f39c12";
+            fill.style.background = "linear-gradient(to left, #f39c12, #f1c40f)";
+        } else {
+            status.innerText = "مستقر تماماً"; status.style.color = "#27ae60";
+            fill.style.background = "linear-gradient(to left, #2ecc71, #f1c40f)";
+        }
+    }, 5000);
+</script>
+
+</body>
+</html>
